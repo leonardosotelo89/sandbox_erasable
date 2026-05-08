@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini CodePen</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:#000;
+  color:#fff;
+  font-family:monospace;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+#tabs{display:flex;gap:4px;padding:6px;border-bottom:1px solid #333}
+button{
+  background:#111;
+  color:#fff;
+  border:1px solid #444;
+  padding:8px 12px;
+  font-family:monospace;
+}
+.panel{
+  flex:1;
+  padding:14px;
+  outline:none;
+  white-space:pre-wrap;
+  overflow:auto;
+  caret-color:#fff;
+}
+#result{display:none;width:100%;border:none;background:#fff}
+#console{display:none;background:#050505;color:lime}
+</style>
+</head>
+<body>
+
+<div id="tabs">
+  <button data-tab="html">HTML</button>
+  <button data-tab="css">CSS</button>
+  <button data-tab="js">JS</button>
+  <button data-tab="result">Result</button>
+  <button data-tab="console">Console</button>
+  <button id="runBtn">Run</button>
+</div>
+
+<div id="htmlEditor" class="panel" contenteditable="true">&lt;h1&gt;Hola&lt;/h1&gt;</div>
+
+<div id="cssEditor" class="panel" contenteditable="true" style="display:none">body{
+  background:black;
+  color:white;
+}</div>
+
+<div id="jsEditor" class="panel" contenteditable="true" style="display:none">console.log("ok")</div>
+
+<iframe id="result"></iframe>
+<div id="console"></div>
+
+<script>
+var htmlEditor = document.getElementById("htmlEditor");
+var cssEditor = document.getElementById("cssEditor");
+var jsEditor = document.getElementById("jsEditor");
+var result = document.getElementById("result");
+var consolePanel = document.getElementById("console");
+
+var panels = {
+  html: htmlEditor,
+  css: cssEditor,
+  js: jsEditor,
+  result: result,
+  console: consolePanel
+};
+
+function show(tab){
+  for(var k in panels){
+    panels[k].style.display = "none";
+  }
+  panels[tab].style.display = "block";
+}
+
+var tabButtons = document.querySelectorAll("[data-tab]");
+for(var i=0;i<tabButtons.length;i++){
+  tabButtons[i].onclick = function(){
+    show(this.getAttribute("data-tab"));
+  };
+}
+
+document.getElementById("runBtn").onclick = function(){
+  var html = htmlEditor.innerText;
+  var css = cssEditor.innerText;
+  var js = jsEditor.innerText;
+
+  var win = result.contentWindow;
+  var doc = win.document;
+
+  consolePanel.textContent = "";
+
+  doc.open();
+  doc.write("<!doctype html><html><head></head><body></body></html>");
+  doc.close();
+
+  var style = doc.createElement("style");
+  style.textContent = css;
+  doc.head.appendChild(style);
+
+  doc.body.innerHTML = html;
+
+  win.console.log = function(){
+    consolePanel.textContent += Array.prototype.join.call(arguments," ") + "\n";
+  };
+
+  try{
+    win.eval(js);
+    show("result");
+  }catch(e){
+    consolePanel.textContent = e.message;
+    show("console");
+  }
+};
+</script>
+
+</body>
+  </html>
